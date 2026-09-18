@@ -127,6 +127,11 @@ needs_build() {
       return 0
     fi
   done
+  if grep -R -m 1 -F 'G.SKIP_BUTTON' "$GAMEDIR/patches" 2>/dev/null | grep -q .; then
+    :
+  else
+    return 0
+  fi
   return 1
 }
 
@@ -198,6 +203,17 @@ ${BUTTON_MAP}"
 if [ -z "$GAMEFILE" ] && [ ! -f "$OUTPUT_GAME" ] && [ ! -f "Balatro" ]; then
   echo "Balatro game file not found. Copy Balatro.exe or Balatro.love into the balatro folder, then launch again."
   pm_message "Balatro game file not found. Copy Balatro.exe or Balatro.love into the balatro folder, then launch again."
+  pm_finish
+  exit 0
+fi
+
+# The patched build must expose the skip-blind button. A missing or broken
+# small-screen layout is not a working port, so make the launcher fail early
+# instead of launching a build with the button hidden or unclickable.
+if [ -f "$GAMEDIR/patches/small_screen.lua" ] &&
+   ! grep -F 'G.SKIP_BUTTON' "$GAMEDIR/patches/small_screen.lua" >/dev/null 2>&1; then
+  echo "The Balatro layout patch does not include the skip-blind button."
+  pm_message "The Balatro layout patch does not include the skip-blind button."
   pm_finish
   exit 0
 fi
